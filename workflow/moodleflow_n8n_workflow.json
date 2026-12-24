@@ -1,0 +1,127 @@
+{
+  "name": "MoodleFlow - Study Deadline Digest (Prototype)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "1a2b3c4d-0001-4000-8000-000000000001",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.MOODLE_ICS_URL }}",
+        "responseFormat": "text",
+        "options": {}
+      },
+      "id": "1a2b3c4d-0002-4000-8000-000000000002",
+      "name": "Fetch Moodle ICS Export",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.data || '';\nconst blocks = raw.split('BEGIN:VEVENT').slice(1);\nconst events = [];\nfor (const block of blocks) {\n  const endIdx = block.indexOf('END:VEVENT');\n  const body = endIdx >= 0 ? block.slice(0, endIdx) : block;\n  const getField = (key) => {\n    const match = body.match(new RegExp(`^${key}(?:;[^:]*)?:(.*)$`, 'm'));\n    return match ? match[1].trim() : '';\n  };\n  const summary = getField('SUMMARY');\n  const dtstart = getField('DTSTART');\n  const categories = getField('CATEGORIES');\n  if (summary && dtstart) {\n    events.push({ summary, dtstart, course: categories || 'General' });\n  }\n}\nevents.sort((a, b) => a.dtstart.localeCompare(b.dtstart));\nreturn [{ json: { count: events.length, events } }];"
+      },
+      "id": "1a2b3c4d-0003-4000-8000-000000000003",
+      "name": "Parse ICS Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { events } = $input.first().json;\nconst lines = events.map((e) => `- [${e.course}] ${e.summary} (${e.dtstart})`);\nconst prompt = [\n  'Summarize these upcoming university deadlines into a concise daily study plan.',\n  'Highlight anything due within 3 days first.',\n  '',\n  ...lines\n].join('\\n');\nreturn [{ json: { prompt, eventCount: events.length } }];"
+      },
+      "id": "1a2b3c4d-0004-4000-8000-000000000004",
+      "name": "Build Study Plan Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "digest_status",
+              "value": "Connect your preferred LLM and Email/Telegram node here to deliver the daily digest."
+            },
+            {
+              "name": "prompt_preview",
+              "value": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1a2b3c4d-0005-4000-8000-000000000005",
+      "name": "Digest Output Placeholder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1100, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Moodle ICS Export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Moodle ICS Export": {
+      "main": [
+        [
+          {
+            "node": "Parse ICS Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse ICS Events": {
+      "main": [
+        [
+          {
+            "node": "Build Study Plan Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Study Plan Prompt": {
+      "main": [
+        [
+          {
+            "node": "Digest Output Placeholder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}
