@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MoodleFlow//Synthetic Sample//EN
+BEGIN:VEVENT
+UID:sample-001@example.local
+DTSTART:20261225T225900Z
+SUMMARY:Weekly Quiz 8
+CATEGORIES:Intro to AI
+DESCRIPTION:Short review quiz covering search algorithms and heuristics.
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-002@example.local
+DTSTART:20261227T180000Z
+SUMMARY:Assignment 4 - Data Parsing
+CATEGORIES:Python Lab
+DESCRIPTION:Submit Python script parsing structured CSV and calendar
+  exports with unit tests.
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-003@example.local
+DTSTART:20261220T120000Z
+SUMMARY:Reading Note 2
+CATEGORIES:AI Ethics
+DESCRIPTION:Two-paragraph summary of fairness trade-offs.
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-004@example.local
+DTSTART:20270104T230000Z
+SUMMARY:Problem Set 6
+CATEGORIES:Probability
+DESCRIPTION:Conditional probability and Bayes rule exercises.
+END:VEVENT
+END:VCALENDAR
