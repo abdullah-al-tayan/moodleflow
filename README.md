@@ -1,5 +1,7 @@
 # MoodleFlow
 
+**Live Interactive Demo:** https://abdullah-al-tayan.github.io/moodleflow/
+
 Prototype AI study-planning workflow built and pitched live at the n8n Vienna Xmas Meetup. It pulls upcoming assignment and exam deadlines from a Moodle `.ics` calendar export, sorts them by urgency, and prepares structured input for an automated digest inside n8n.
 
 This repository keeps the setup intentionally lightweight and zero-dependency (Python 3.13 standard library + an importable n8n workflow JSON).
